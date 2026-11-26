@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Свободные парковочные места</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <form action="{{ url_for('analyze') }}" method="post" enctype="multipart/form-data">
+      <label class="upload">
+        Загрузить фото
+        <input type="file" name="photo" accept="image/jpeg,image/png" aria-label="Загрузить фото">
+      </label>
+      <button type="submit">Проверить</button>
+    </form>
+
+    {% if result %}
+    <div class="counts">
+      <div class="count free"><span>Свободно</span><strong>{{ result.free }}</strong></div>
+      <div class="count occupied"><span>Занято</span><strong>{{ result.occupied }}</strong></div>
+    </div>
+    <div class="parking">
+      <img src="data:image/jpeg;base64,{{ result.image }}"
+           alt="Парковка. Свободные места отмечены зелёным, занятые красным.">
+      {% for marker in result.markers %}
+      <span class="marker{% if marker.occupied %} marker-occupied{% endif %}" aria-hidden="true"
+            style="--x: {{ marker.x }}%; --y: {{ marker.y }}%;"></span>
+      {% endfor %}
+    </div>
+    {% if not (result.free or result.occupied) %}
+    <p role="status">Парковочные места не найдены.</p>
+    {% endif %}
+    {% endif %}
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  </main>
+  <script>
+    const upload = document.querySelector('input[type=file]');
+    upload.form.querySelector('button').hidden = true;
+    upload.addEventListener('change', () => {
+      if (upload.files.length) upload.form.requestSubmit();
+    });
+    document.addEventListener('paste', (event) => {
+      const photo = Array.from(event.clipboardData?.files ?? [])
+        .find((file) => file.type.startsWith('image/'));
+      if (!photo) return;
+
+      event.preventDefault();
+      const transfer = new DataTransfer();
+      transfer.items.add(photo);
+      upload.files = transfer.files;
+      upload.form.requestSubmit();
+    });
+  </script>
+</body>
+</html>

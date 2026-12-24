@@ -13,7 +13,7 @@ import numpy as np
 
 from parking import read_image, read_spaces
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 SIZE = 512
 EXPORT_SIZE = 768
 
